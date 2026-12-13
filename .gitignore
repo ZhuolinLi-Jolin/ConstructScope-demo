@@ -38,3 +38,6 @@ node_modules/
 !/data/keywords.json
 !/data/token_readouts.json
 !/docs/images/wording.png
+!/docs/images/share.png
+!/docs/images/qr*.png
+!/docs/images/qr*.svg

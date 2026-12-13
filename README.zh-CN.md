@@ -1,6 +1,12 @@
 # ConstructScope
 
-[English](README.md) · v0.1.0 · **离线研究演示**
+**[打开在线演示](https://zhuolinli-jolin.github.io/ConstructScope-demo/?lang=zh)** · [打开模型内部](https://zhuolinli-jolin.github.io/ConstructScope-demo/?lang=zh&view=inside) · [措辞实验](https://zhuolinli-jolin.github.io/ConstructScope-demo/?lang=zh&view=wording) · [离线版](https://github.com/ZhuolinLi-Jolin/ConstructScope-demo/releases/tag/v0.1.1)
+
+[English](README.md) · v0.1.1 · Live Demo
+
+<img src="docs/images/qr-zh.png" alt="扫码打开中文版" width="150">
+
+[下载演示二维码（SVG）](docs/images/qr-zh.svg) · [高清 PNG](docs/images/qr-zh.png)
 
 **两种身份给出了相同的答案，模型内部有什么不同？**
 
@@ -8,7 +14,7 @@ ConstructScope 帮助问卷设计者比较受访者身份、措辞和选项顺�
 
 ## 从一道题开始
 
-下载解压后，用浏览器打开 [web/index.html](web/index.html)，点击右上角「中文」。无需安装软件、申请密钥或下载模型。
+点击上方「打开在线演示」即可体验。离线时，解压下载包，用浏览器打开 [web/index.html](web/index.html)，点击右上角「中文」。无需安装软件、申请密钥或下载模型。
 
 > 总的来说，孩子学会独立思考比学会礼貌更重要。
 
@@ -32,7 +38,7 @@ ConstructScope 帮助问卷设计者比较受访者身份、措辞和选项顺�
 
 - **设计研究**支持编辑模板、导入 CSV、检查措辞和预览提示语。刷新前下载 `study.json` 保存设计。
 - **研究报告**支持切换组别、题目和选项顺序，导入结果，导出 CSV、SVG 和 PNG。
-- **方法与数据**提供三份实测结果。网页离线回放已有实验，新问卷需要另行运行模型。
+- **方法与数据**提供三份实测结果。网页回放已有实验，新问卷需要另行运行模型。
 
 ## 本地构建与验证
 

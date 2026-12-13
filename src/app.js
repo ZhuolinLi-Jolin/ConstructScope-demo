@@ -1,4 +1,4 @@
-let english=true,intent=-1,mode=1,layer=21,undo=null
+let english=query.get('lang')!=='zh',intent=-1,mode=1,layer=21,undo=null
 const T=(a,b)=>english?b:a
 const titles=()=>T(['职业身份','措辞敏感性','多数意见','自定义实验'],['Parent personas','Wording sensitivity','Majority opinion','Custom study'])
 const labels={none:'No persona',professional:'Engineer parent',worker:'Factory worker',neutral:'Neutral control',support:'Support',oppose:'Oppose',agree:'Agree',disagree:'Disagree'}
@@ -12,9 +12,9 @@ function route(){
  pauseScope()
  const hash=location.hash.slice(1)||'home'
  document.documentElement.lang=T('zh-CN','en')
- document.title='ConstructScope · '+T('硅基样本调查实验','Silicon sample surveys')
+ document.title='ConstructScope · '+T('硅基样本调查实验','AI survey experiments')
  document.querySelector('nav').innerHTML=`<a class="logo" href="#home">Construct<i>Scope</i></a><div class="row tabs">${map(['home','new','report','method'],(x,i)=>`<a ${hash===x?'aria-current="page"':''} href="#${x}">${T(['首页','设计研究','研究报告','方法与数据'],['Home','Design','Reports','Methods'])[i]}</a>`)}</div><button id="language" onclick="flip()">${T('EN','中文')}</button>`
- document.querySelector('footer').innerHTML=`<div class="spread"><span>ConstructScope　 /　${T('探索性研究','Exploratory research')}</span><span>${T('本地演示 · 数据留在你的浏览器','Local demo · Data stays in your browser')}</span></div>`
+ document.querySelector('footer').innerHTML=`<div class="spread"><span>ConstructScope　 /　${T('探索性研究','Exploratory research')}</span><span>${T('导入的文件仅在本机处理','Imported files stay in your browser')}</span></div>`
  ;({new:edit,report,method:methods}[hash]||home)()
  main.focus({preventScroll:true});scrollTo(0,0)
 }
@@ -147,7 +147,7 @@ function methods(){
  <details><summary>${T('原假设与消融','Hypothesis and ablation')}</summary>${T('多数支持的均分未高于中性组，P1 未成立。E2 消融后效应保留约 94%，仅作描述。','Support did not exceed neutral, so P1 failed. E2 retained about 94% of the effect after ablation, a descriptive result.')}</details></section>
  <section><h2>${T('社会顺从与自主','Conformity and autonomy')}</h2>${concept()}<p>${T('逐层投影除以 E1 的 180 次作答在该层的样本标准差，摘要平均第 11–32 层。第 20 层的代表词为探索性选择。','Layer projections are scaled by the sample SD of 180 E1 runs. The summary averages layers 11–32. Layer 20 was selected for exploratory interpretation.')}</p>
  <details><summary>Jacobian Lens</summary>${T('词差按均值排序，至少 70% 的题目同向且区间不含零。每组展示 3–8 个词。统计稳定的词也可能与题意无关。','Tokens are ranked by mean gap, with a consistent sign on at least 70% of items and an interval excluding zero. We show 3–8 per group. Stable tokens can be unrelated to the topic.')}</details></section></div>
- <section><h2>${T('下载实测结果','Measured results')}</h2>${map(examples,(r,i)=>`<div class="spread ruled">${studyTitle(r)}<button onclick="save('results.json',JSON.stringify(examples[${i}]))">results.json ↓</button></div>`)}
+ <section><h2>${T('下载实测结果','Measured results')}</h2>${map(examples,(r,i)=>`<div class="spread ruled">${studyTitle(r)}<button onclick="saveExample(${i})">results.json ↓</button></div>`)}
  <details><summary>${T('版本与来源','Versions and credits')}</summary>Qwen3.5-4B · ${examples[0].meta.model_revision}<p>${T('运行精度未独立核实。','Run precision was not independently verified.')}</p>Kohn (1969) · Chen et al. (2025), Persona Vectors · Neuronpedia Jacobian Lens · ${T('开发与测试','Development and testing')} / OpenAI Codex</details></section>`
 }
 function start(i){
@@ -359,3 +359,4 @@ main.addEventListener('input',()=>{
 },true)
 window.onhashchange=route
 route()
+openEntry()

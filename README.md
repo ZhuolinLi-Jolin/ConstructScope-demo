@@ -1,14 +1,20 @@
 # ConstructScope
 
-[简体中文](README.zh-CN.md) · v0.1.0 · **Offline research demo**
+**[Live Demo ↗](https://zhuolinli-jolin.github.io/ConstructScope-demo/)** · [Look inside the model](https://zhuolinli-jolin.github.io/ConstructScope-demo/?view=inside) · [Wording study](https://zhuolinli-jolin.github.io/ConstructScope-demo/?view=wording) · [Download offline](https://github.com/ZhuolinLi-Jolin/ConstructScope-demo/releases/tag/v0.1.1)
+
+[简体中文](README.zh-CN.md) · v0.1.1 · Live Demo
+
+<img src="docs/images/qr.png" alt="Scan to open the demo" width="150">
+
+[Download QR as SVG](docs/images/qr.svg) · [High resolution PNG](docs/images/qr.png)
 
 **Two AI respondents give the same answer. What changes inside the model?**
 
-ConstructScope lets survey designers compare answers across personas, wording and option order, then explore vocabulary readouts layer by layer. The three reports use recorded **Qwen3.5-4B** experiments. Everything runs offline from a single HTML file.
+ConstructScope lets survey designers compare answers across personas, wording and option order, then explore vocabulary readouts layer by layer. The three reports use recorded **Qwen3.5-4B** experiments. The live site loads additional layers on demand. An offline edition embeds every layer in a single HTML file.
 
 ## Start with one question
 
-Extract the repository and open [web/index.html](web/index.html) in a browser. No installation, API key or model download is needed.
+Open the live demo above, or extract the repository and open [web/index.html](web/index.html) in a browser. No installation, API key or model download is needed.
 
 > It is generally more important for children to learn to think for themselves than to learn good manners.
 

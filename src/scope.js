@@ -23,6 +23,7 @@ function scopeMarkup(){
  <div class="row views">${map([['en',T('当前题目','This item')],['pooled',T('跨题身份差异','Across items')],['residual',T('扣除身份基线','Baseline adjusted')]],([key,name])=>`<button data-view="${key}" onclick="setView('${key}')">${name}</button>`)}</div>
  <p class="sub" id="readKey"></p>
  <div id="wordsDisplay"></div><p id="endNote" hidden></p>
+ <div id="layerStatus" role="status" hidden></div>
  <div class="player"><button id="play" onclick="playScope()"></button>
  <div class="ruler"><input id="depth" type="range" min="1" max="32" aria-label="${T('词汇读出层','Token layer')}" oninput="seekScope(+this.value)"><div class="spread"><span>1</span><span>8</span><span>16</span><span>24</span><span>32</span></div></div>
  <div class="row steps"><button aria-label="${T('上一层','Previous layer')}" onclick="seekScope(labState.depth-1)">‹</button><b id="depthLabel"></b><button aria-label="${T('下一层','Next layer')}" onclick="seekScope(labState.depth+1)">›</button></div>
@@ -72,14 +73,15 @@ function drawScope(){
  $('inner').hidden=!s.open
  $('openScope').textContent=s.open?T('收起内部读出　↑','Close readout　↑'):T('打开模型内部　↓','Look inside the model　↓')
  $('openScope').setAttribute('aria-expanded',String(s.open))
- if(s.open)setView(s.view)
+ if(s.open){loadLayers();setView(s.view)}
  else playLabel()
 }
 function toggleScope(){
  pauseScope();labState.open=!labState.open;drawScope()
  if(labState.open){
  const anchor=$('answerPair')
- if($('play').getBoundingClientRect().bottom>innerHeight-24)anchor.scrollIntoView({block:'start'})
+ if($('play').getBoundingClientRect().bottom>innerHeight-24)
+  (innerHeight<790?$('inner'):anchor).scrollIntoView({block:'start'})
  }
 }
 function setView(view){
@@ -108,7 +110,17 @@ function labLists(){
  return labCols().map(g=>all.filter(t=>(g?-1:1)*t.delta>0).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)))
 }
 function paintDepth(){
- const s=labState,lists=labLists()
+ const s=labState
+ if(!scopeData[s.depth-1]){
+  if(!s.open)return
+  $('wordsDisplay').textContent=''
+  $('depthLabel').textContent='L'+s.depth+' / 32'
+  $('candidatePanel').open=false
+  $('wordDetails').hidden=true
+  loadLayers()
+  return
+ }
+ const lists=labLists()
  $('wordDetails').hidden=true
  $('depthLabel').textContent='L'+String(s.depth).padStart(2,'0')+' / 32'
  $('depth').value=s.depth
@@ -131,8 +143,10 @@ function explain(i,j){
  <p>${T('原始词元概率','Raw token probability')} · ${T('工人','Worker')} ${numP(x.raw[0])} ppm　 /　${T('工程师','Engineer')} ${numP(x.raw[1])} ppm</p>
  <p>${T('工人减工程师','Worker minus engineer')}${s.view==='residual'?T('，已扣除基线',' after adjustment'):''} · ${T('正序','Forward')} ${deltaP(x.diff[0])} ppm　 /　${T('逆序','Reverse')} ${deltaP(x.diff[1])} ppm</p>
  <small>${s.view==='pooled'?T('两种顺序都同向','Consistent in both orders'):T('原始差值与所示方向一致','Raw gap in displayed direction')} ${x.count}/15　·　1 ppm = 0.0001%</small>${consistency.length?`<p>${consistency.join(' · ')}</p>`:''}`
+ if(innerWidth<701)e.scrollIntoView({block:'nearest'})
 }
 function showCandidates(){
+ if(!scopeData[labState.depth-1]){$('candidatePanel').open=false;return}
  const s=labState,d=scopeData[s.depth-1].items[s.item]
  $('candidateList').innerHTML=`<p>${T('当前视角 · 差值绝对值','Current view · Absolute gap')} (ppm)</p>${map(labLists(),(ls,i)=>`<b>${labTitle(labCols()[i])}</b><div class="shortlist">${map(ls,({word,delta},j)=>`<button onclick="explain(${i},${j});$('wordDetails').scrollIntoView({block:'nearest'})">${esc(word)} ${numP(Math.abs(delta))}</button>`)}</div>`)}
  <p>${labItem().id} · ${T('原始前八词元（两种顺序平均）','Raw top eight (both orders averaged)')}</p>${map(labCols(),g=>`<p>${labTitle(g)}　<code>${esc(JSON.stringify(d.raw[g]))}</code></p>`)}
