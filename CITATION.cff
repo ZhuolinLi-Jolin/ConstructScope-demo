@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use ConstructScope."
+title: ConstructScope
+type: software
+version: 0.1.0
+date-released: 2026-12-13
+authors:
+  - name: ConstructScope contributors
