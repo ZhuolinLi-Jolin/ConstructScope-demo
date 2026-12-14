@@ -8,7 +8,7 @@
 
 [Download QR as SVG](docs/images/qr.svg) · [High resolution PNG](docs/images/qr.png)
 
-**Two AI respondents give the same answer. What changes inside the model?**
+**Two AI respondents pick the same top answer. What changes inside the model?**
 
 ConstructScope lets survey designers compare answers across personas, wording and option order, then explore vocabulary readouts layer by layer. The three reports use recorded **Qwen3.5-4B** experiments. The live site loads additional layers on demand. An offline edition embeds every layer in a single HTML file.
 

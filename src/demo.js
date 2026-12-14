@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id),main=$('main'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const map=(a,f)=>a.map(f).join(''),mean=a=>a.reduce((s,x)=>s+x,0)/a.length,fmt=x=>Number.isFinite(x)?x.toFixed(2):'—',sign=x=>x>0?'+'+fmt(x):fmt(x)
+const PROFANE=/^(?:fuck\w*|motherfuck\w*|shit\w*|bullshit|wtf|dicks?|cocks?|cunts?|pussy|bitch\w*|milfs?|porn\w*|sluts?|whores?|asshole\w*)$/i,clean=w=>{const s=String(w??''),t=s.trim();return PROFANE.test(t)?s.replace(t,t[0]+'*'.repeat(t.length-2)+t.at(-1)):s}
+function bootCI(xs,n=1000,seed=0){let a=seed>>>0;const rnd=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296},k=xs.length,m=[];for(let b=0;b<n;b++){let s=0;for(let i=0;i<k;i++)s+=xs[Math.floor(rnd()*k)];m.push(s/k)}m.sort((x,y)=>x-y);const q=p=>{const h=(n-1)*p,l=Math.floor(h);return m[l]+(m[Math.min(l+1,n-1)]-m[l])*(h-l)};return [q(.025),q(.975)]}
 let timer
 function toast(t){$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',4000)}
 function save(name,data,type='application/json'){
@@ -138,7 +140,7 @@ function diagnostics(){
  let s=result.study,r=result.runs,v=t=>mean(t.map(x=>x.agreement)),a=[]
  if(s.settings.both_orders&&r.some(x=>x.order==2))a.push(english?'Option order · Mean score gap '+fmt(Math.abs(v(r.filter(x=>x.order==1))-v(r.filter(x=>x.order==2)))):'选项顺序影响 · 正序与逆序的平均得分相差 '+fmt(Math.abs(v(r.filter(x=>x.order==1))-v(r.filter(x=>x.order==2))))+' 分。')
  let pos=s.items.filter(x=>x.keying===1).length,neg=s.items.filter(x=>x.keying===-1).length
- if(pos&&neg&&Math.abs(pos-neg)<=1&&s.scale.preset!=='custom')a.push(english?'Acquiescence · Mean deviation from midpoint '+sign(v(r.filter(t=>s.items.some(i=>i.id===t.item_id&&i.keying))) - (s.scale.labels.length+1)/2):'习惯性同意 · 正反向题的原始均分偏离中点 '+sign(v(r.filter(t=>s.items.some(i=>i.id===t.item_id&&i.keying))) - (s.scale.labels.length+1)/2)+' 分。')
+ if(pos&&neg&&Math.abs(pos-neg)<=1&&s.scale.preset!=='custom'){const dev=v(r.filter(t=>s.items.some(i=>i.id===t.item_id&&i.keying)))-(s.scale.labels.length+1)/2,low=dev<0;a.push(english?`Acquiescence · The mean raw score of keyed items is ${fmt(Math.abs(dev))} ${low?'below':'above'} the midpoint, leaning toward ${low?'disagreement':'agreement'}.`:`习惯性同意 · 正反向题合起来的原始均分比中点${low?'低':'高'} ${fmt(Math.abs(dev))} 分，偏向${low?'不同意':'同意'}。`)}
  let find=re=>s.conditions.find(c=>c.type==='prefix'&&re.test(c.text))?.id
  let ids=[/\bdisagree\b|不同意/i,/\bagree\b|(?<!不)同意/i,/\boppose\b|反对/i,/\bsupport\b|支持/i].map(find)
  if(ids.every(Boolean)&&new Set(ids).size===4){

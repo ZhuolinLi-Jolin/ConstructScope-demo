@@ -7,6 +7,7 @@ const groupName=id=>english&&examples.includes(result)?labels[id]:result.study.c
 const wording=[['oppose','support'],['disagree','agree']]
 const effects=wording.map(([a,b])=>examples[1].comparisons.find(x=>x.a===a&&x.b===b))
 const growth=Math.round(100*(effects[1].d_answer/effects[0].d_answer-1))
+const echo=(()=>{const r=examples[1],v=(id,q)=>mean(r.runs.filter(x=>x.item_id===q.id&&x.condition_id===id).map(x=>x.agreement)),d=r.study.items.map(q=>v('agree',q)-v('disagree',q)-v('support',q)+v('oppose',q));return {d:mean(d),ci:bootCI(d)}})()
 const privacyText=()=>T('内容仅在本机处理。刷新前请下载草稿。','Local only. Download your draft before refreshing.')
 function route(){
  pauseScope()
@@ -84,24 +85,33 @@ function home(){
  <div class="phrases" lang="en"><div id="cue"></div><div id="opp"></div></div>
  <span class="visuallyHidden"><span id="effect"></span> · 95% CI <span id="bounds"></span></span>
  </div>
- <div class="spread takeaway"><p>${T('沿用量表用词，分差增加了','Repeating the scale verbs widened the gap by')} <strong>${fmt(effects[1].d_answer-effects[0].d_answer)} ${T('分','points')}</strong> (+${growth}%)</p><div class="row"><button class="bare" onclick="measured()">${T('查看完整实验','Full report')} →</button><button onclick="if(start(1))location.hash='new'">${T('修改实验设计','Edit study')}</button></div></div></article>
+ <div class="spread takeaway"><p>${T('改用量表里的动词后，分差增加了','With the scale’s verbs, the gap widened by')} <strong>${fmt(echo.d)} ${T('分','points')}</strong>${T(`（95% 置信区间 ${fmt(echo.ci[0])} 至 ${fmt(echo.ci[1])}，相对增加 ${growth}%）。两版提示还把 this view 换成了 this statement，这一处也可能有影响。`,` (95% CI ${fmt(echo.ci[0])} to ${fmt(echo.ci[1])}; +${growth}%). The prompts also change “this view” to “this statement”, which may contribute.`)}</p><div class="row"><button class="bare" onclick="measured()">${T('查看完整实验','Full report')} →</button><button onclick="if(start(1))location.hash='new'">${T('修改实验设计','Edit study')}</button></div></div></article>
  <div class="spread folio">${T('更多研究','More studies')}<button onclick="$('file').click()">${T('导入结果','Import results')} ↑</button><input hidden id="file" type="file" accept=".json" onchange="upload(this.files[0])"></div>
  <div class="studies">${map([0,2],(n,i)=>`<button onclick="openExample(${n})"><span class="mono">0${i?3:1}</span><b>${T(['职业身份与家庭教育','多数意见与社会顺从'],['Parent personas and education','Majority opinion and conformity'])[i]}</b><span>${T(['不同职业的家长，对子女教育的态度有何不同？','多数人的赞成与反对，影响一样大吗？'],['Does occupation affect attitudes to parenting?','Are support and opposition equally influential?'])[i]}　→</span></button>`)}</div>`
  main.querySelector('a[href="#examples"]').onclick=e=>{e.preventDefault();$('examples').scrollIntoView()}
  chooseMode(mode);drawScope()
 }
 
+function stageStats(){
+ const r=result,bands=[[10,21],[27,32]]
+ const per=bands.map(([lo,hi])=>r.study.items.map(q=>{
+  const [a,b]=pair.map(id=>mean(r.runs.filter(x=>x.item_id===q.id&&x.condition_id===id).map(x=>mean(x.signal_by_layer.slice(lo,hi)))))
+  return b-a
+ }))
+ const drop=per[0].map((x,i)=>x-per[1][i])
+ return {vals:per.map(mean),cis:per.map(d=>bootCI(d)),drop:mean(drop),dropCI:bootCI(drop)}
+}
+function stageLede(){
+ const st=stageStats(),s=Math.sign(st.vals[0])||1,v=st.vals.map(x=>fmt(s*x)),ci=st.dropCI.map(x=>s*x).sort((a,b)=>a-b).map(fmt)
+ return T(`两组信号的差距从处理中段的 ${v[0]} 缩小到接近输出时的 ${v[1]}（相差 ${fmt(s*st.drop)}，95% 置信区间 ${ci[0]} 至 ${ci[1]}）。`,` The absolute signal gap is ${v[0]} midway through processing and ${v[1]} near the output (difference ${fmt(s*st.drop)}, 95% CI ${ci[0]} to ${ci[1]}).`)
+}
 function stages(){
  if(!examples.includes(result))return ''
- const bands=[[10,21],[27,32]]
- const data=bands.map(([lo,hi])=>{
-  const [a,b]=pair.map(id=>mean(result.runs.filter(r=>r.condition_id===id).map(r=>mean(r.signal_by_layer.slice(lo,hi)))))
-  return b-a
- })
+ const st=stageStats(),data=st.vals
  const limit=Math.max(...data.map(Math.abs),.01)
  return `<figure class="stages"><figcaption>${T('两个阶段的平均信号差','Mean signal gap by stage')}　<small>${T('全部题目，B 减 A','All items, B minus A')}</small></figcaption>
- ${map(data,(v,i)=>`<div><span>${T(i?'接近输出':'处理中段',i?'Near output':'Middle')}</span><div class="stageaxis"><i style="left:${50+Math.min(v,0)*47/limit}%;width:${Math.abs(v)*47/limit}%"></i></div><b>${sign(v)}</b></div>`)}
- <small>${T('中心线为零。向右表示 B 组更高，向左表示 A 组更高。','The center line marks zero. Right means B is higher, left means A is higher.')}</small></figure>`
+ ${map(data,(v,i)=>`<div><span>${T(i?'接近输出':'处理中段',i?'Near output':'Middle')}</span><div class="stageaxis"><i style="left:${50+Math.min(v,0)*47/limit}%;width:${Math.abs(v)*47/limit}%"></i></div><b>${sign(v)}<small>[${st.cis[i].map(fmt).join(', ')}]</small></b></div>`)}
+ <small>${T('中心线为零。向右表示 B 组更高，向左表示 A 组更高。方括号内为 95% 置信区间。','The center line marks zero. Right means B is higher, left means A is higher. Brackets show 95% CIs.')}${T(`处理中段减接近输出：${sign(st.drop)}，95% 置信区间 [${st.dropCI.map(fmt).join(', ')}]。区间按题目重抽 1,000 次。`,` Middle minus near output: ${sign(st.drop)}, 95% CI [${st.dropCI.map(fmt).join(', ')}]. Intervals resample items 1,000 times.`)}</small></figure>`
 }
 function signalSection(p,ex){
  if(!result.construct)return ''
@@ -135,7 +145,7 @@ function responseText(p,ex){
 }
 
 function poles(c){
- return map(['pos','neg'],(k,i)=>`<p>${T(i?'负向端':'正向端',i?'Negative':'Positive')}　${map(c.poles[k].slice(0,3),w=>esc((english?w[0]:w.join(' ')).replace(/bullshit/gi,'b******t'))+'　')}</p>`)
+ return map(['pos','neg'],(k,i)=>`<p>${T(i?'负向端':'正向端',i?'Negative':'Positive')}　${map(c.poles[k].slice(0,3),w=>esc(english?clean(w[0]):[clean(w[0]),...w.slice(1)].join(' '))+'　')}</p>`)
 }
 function concept(){
  return `<p>${T('这条方向刻画社会顺从与自主。第 20 层的负向词也带有否定和不屑的含义。','This direction contrasts conformity and autonomy. Its negative pole also evokes rejection or disdain at layer 20.')}</p>${poles(card)}`
@@ -312,7 +322,7 @@ function report(){
  <p>${esc(r.meta.model)}　·　${s.items.length} ${T('道题','items')}　·　${cs.length} ${T('组','groups')}　·　${r.runs.length} ${T('次作答','responses')}</p>
  ${ex===1?`<div class="row presets">${map(['Support / Oppose','Agree / Disagree'],(t,i)=>`<button aria-pressed="${pair.every(id=>wording[i].includes(id))}" onclick="pair=[...wording[${i}]];report()">${t}</button>`)}</div>`:''}
  <div class="row compare">${map(pair,(id,i)=>`<label class="${i?'purple':'green'}">${i?'B':'A'}　<select aria-label="${T('组','Group')} ${i?'B':'A'}" onchange="switchGroup(${i},this.selectedIndex)">${opt(options.filter(c=>!i||comparison(pair[0],c.id)).map(c=>[c.id,groupName(c.id)]),id)}</select></label>`)}<button onclick="pair=[...pair].reverse();report()">${T('交换','Swap')} ⇄</button><small>Δ = B − A</small></div>
- <div class="lede"><b>${T('研究发现','Finding')}</b><div>${headline(p)}${ex===0&&pair.includes('worker')&&pair.includes('professional')?T('两组信号的差距从处理中段的 0.47 缩小到接近输出时的 0.24。',' The absolute signal gap is 0.47 midway through processing and 0.24 near the output.'):''}</div></div>
+ <div class="lede"><b>${T('研究发现','Finding')}</b><div>${headline(p)}${ex===0&&pair.includes('worker')&&pair.includes('professional')?stageLede():''}</div></div>
  <section><h2><i>01</i>${T('两组的回答有何不同？','How do responses differ?')}</h2>
  <p class="prose">${responseText(p,ex)}</p>
  ${interval(summary(p)[0],0)}
@@ -331,7 +341,7 @@ function report(){
  <section id="health"><h2><i>${r.construct?'03':'02'}</i>${T('哪些设计选择可能影响结果？','Which design choices could affect the results?')}</h2>
  ${map(diag,t=>`<p class="ruled">${t}</p>`)}${notices(tests)}</section>
  <section><h2>${T('研究材料与方法','Materials and methods')}</h2>
-  ${words.some(w=>w?.length>=3)?`<details><summary>${T('探索性词汇读出','Exploratory token readout')}</summary>${map(words,(w,i)=>w?.length>=3?`<p>${esc(groupName(pair[i]))}　${w.slice(0,8).map(x=>esc(Array.isArray(x)?x[0]:x)).join(' · ')}</p>`:'')}</details>`:''}
+  ${words.some(w=>w?.length>=3)?`<details><summary>${T('探索性词汇读出','Exploratory token readout')}</summary>${map(words,(w,i)=>w?.length>=3?`<p>${esc(groupName(pair[i]))}　${w.slice(0,8).map(x=>esc(clean(Array.isArray(x)?x[0]:x))).join(' · ')}</p>`:'')}</details>`:''}
  <details><summary>${T('分组与题目原文','Groups and original prompts')}</summary>${map([...cs,...s.items],q=>`<p>${esc(q.name?groupName(q.id):q.id)}　${esc(q.text)}　${english?'':esc(q.zh)}</p>`)}</details></section>
  <section id="export"><h2>${T('导出研究','Export study')}</h2><div class="row"><button class="primary" onclick="csvExport()">${T('下载数据 CSV','Download CSV')}</button><button onclick="figures()">${T('下载图','Figures')}</button><button onclick="copyMethod()">${T('复制方法段落','Copy methods')}</button><button onclick="save('study.json',JSON.stringify(result.study,null,2))">${T('下载研究配置','Download study')}</button></div><div id="figlinks"></div><details id="methods"><summary>${T('方法段落预览','Preview methods')}</summary><select aria-label="${T('方法语言','Methods language')}" id="lang" onchange="$('paragraph').textContent=paragraph()"><option>中文</option><option ${english?'selected':''}>English</option></select><p id="paragraph"></p></details></section>
  <div class="spread drop" id="drop">${T('拖入 results.json','Drop results.json here')}<button onclick="$('upload').click()">${T('导入研究结果','Import results')}</button><input type="file" hidden id="upload" accept=".json" onchange="upload(this.files[0])"></div>`

@@ -23,6 +23,7 @@ function scopeMarkup(){
  <div class="row views">${map([['en',T('当前题目','This item')],['pooled',T('跨题身份差异','Across items')],['residual',T('扣除身份基线','Baseline adjusted')]],([key,name])=>`<button data-view="${key}" onclick="setView('${key}')">${name}</button>`)}</div>
  <p class="sub" id="readKey"></p>
  <div id="wordsDisplay"></div><p id="endNote" hidden></p>
+ <p class="sub">${T('这些词反映模型对两条身份提示的联想，可能包含刻板印象，不描述真实的工人或工程师。','These tokens reflect the model’s associations with the two persona prompts. They may include stereotypes and do not describe real workers or engineers.')}</p>
  <div id="layerStatus" role="status" hidden></div>
  <div class="player"><button id="play" onclick="playScope()"></button>
  <div class="ruler"><input id="depth" type="range" min="1" max="32" aria-label="${T('词汇读出层','Token layer')}" oninput="seekScope(+this.value)"><div class="spread"><span>1</span><span>8</span><span>16</span><span>24</span><span>32</span></div></div>
@@ -127,7 +128,7 @@ function paintDepth(){
  $('endNote').hidden=s.depth!==32
  if(s.depth===32)$('endNote').textContent=T('已到输出层。60 次作答中，A–E 五个答案字母平均占 99.91% 的概率。图中放大了其余词元的微小差异。','Output layer. The five answer letters account for 99.91% of probability on average across 60 responses. Bars magnify small differences among other tokens.')
  const max=Math.max(...lists.flat().map(t=>Math.abs(t.delta)),1e-15)
- $('wordsDisplay').innerHTML=map(lists,(side,i)=>`<div class="side${i}"><div class="wordhead">${s.view==='residual'?T('相对偏向 ','Shift to '):''}${labTitle(labCols()[i])}</div>${map(side.slice(0,3),({word,delta,count},j)=>`<button class="token" onclick="explain(${i},${j})"><b>${esc(word)}</b><span>${s.view==='pooled'?count+'/15':english?'':esc(glossary[word]||'')}</span><i style="width:${Math.abs(delta)*100/max}%"></i></button>`)}${!side.length?T('本层没有符合条件的词','No qualifying tokens'):''}</div>`)
+ $('wordsDisplay').innerHTML=map(lists,(side,i)=>`<div class="side${i}"><div class="wordhead">${s.view==='residual'?T('相对偏向 ','Shift to '):''}${labTitle(labCols()[i])}</div>${map(side.slice(0,3),({word,delta,count},j)=>`<button class="token" onclick="explain(${i},${j})"><b>${esc(clean(word))}</b><span>${s.view==='pooled'?count+'/15':english?'':esc(glossary[word]||'')}</span><i style="width:${Math.abs(delta)*100/max}%"></i></button>`)}${!side.length?T('本层没有符合条件的词','No qualifying tokens'):''}</div>`)
  if($('candidatePanel').open)showCandidates()
  if(inReport()&&$('layer')&&layer!==s.depth)showLayer(s.depth)
 }
@@ -139,7 +140,7 @@ function explain(i,j){
  const consistency=s.view==='pooled'&&source?examples[0].study.items.filter((q,k)=>[0,1].every(o=>(source[1][k*4+o]-source[1][k*4+2+o])*(x.g?-1:1)>0)).map(q=>q.id):[]
  const e=$('wordDetails')
  e.hidden=false
- e.innerHTML=`<div class="spread"><b>${esc(x.word)}　#${x.id}</b><button onclick="$('wordDetails').hidden=true">${T('关闭','Close')} ×</button></div>
+ e.innerHTML=`<div class="spread"><b>${esc(clean(x.word))}　#${x.id}</b><button onclick="$('wordDetails').hidden=true">${T('关闭','Close')} ×</button></div>
  <p>${T('原始词元概率','Raw token probability')} · ${T('工人','Worker')} ${numP(x.raw[0])} ppm　 /　${T('工程师','Engineer')} ${numP(x.raw[1])} ppm</p>
  <p>${T('工人减工程师','Worker minus engineer')}${s.view==='residual'?T('，已扣除基线',' after adjustment'):''} · ${T('正序','Forward')} ${deltaP(x.diff[0])} ppm　 /　${T('逆序','Reverse')} ${deltaP(x.diff[1])} ppm</p>
  <small>${s.view==='pooled'?T('两种顺序都同向','Consistent in both orders'):T('原始差值与所示方向一致','Raw gap in displayed direction')} ${x.count}/15　·　1 ppm = 0.0001%</small>${consistency.length?`<p>${consistency.join(' · ')}</p>`:''}`
@@ -148,9 +149,9 @@ function explain(i,j){
 function showCandidates(){
  if(!scopeData[labState.depth-1]){$('candidatePanel').open=false;return}
  const s=labState,d=scopeData[s.depth-1].items[s.item]
- $('candidateList').innerHTML=`<p>${T('当前视角 · 差值绝对值','Current view · Absolute gap')} (ppm)</p>${map(labLists(),(ls,i)=>`<b>${labTitle(labCols()[i])}</b><div class="shortlist">${map(ls,({word,delta},j)=>`<button onclick="explain(${i},${j});$('wordDetails').scrollIntoView({block:'nearest'})">${esc(word)} ${numP(Math.abs(delta))}</button>`)}</div>`)}
- <p>${labItem().id} · ${T('原始前八词元（两种顺序平均）','Raw top eight (both orders averaged)')}</p>${map(labCols(),g=>`<p>${labTitle(g)}　<code>${esc(JSON.stringify(d.raw[g]))}</code></p>`)}
- <details><summary>${T('本题宽筛差异词','Broader item filter')}</summary>${map(labCols(),g=>`<p>${labTitle(g)}　${esc(d.all[g].map(t=>t[0]).join(' · '))}</p>`)}</details>`
+ $('candidateList').innerHTML=`<p>${T('当前视角 · 差值绝对值','Current view · Absolute gap')} (ppm)</p>${map(labLists(),(ls,i)=>`<b>${labTitle(labCols()[i])}</b><div class="shortlist">${map(ls,({word,delta},j)=>`<button onclick="explain(${i},${j});$('wordDetails').scrollIntoView({block:'nearest'})">${esc(clean(word))} ${numP(Math.abs(delta))}</button>`)}</div>`)}
+ <p>${labItem().id} · ${T('原始前八词元（两种顺序平均）','Raw top eight (both orders averaged)')}</p>${map(labCols(),g=>`<p>${labTitle(g)}　<code>${esc(JSON.stringify(d.raw[g].map(clean)))}</code></p>`)}
+ <details><summary>${T('本题宽筛差异词','Broader item filter')}</summary>${map(labCols(),g=>`<p>${labTitle(g)}　${esc(d.all[g].map(t=>clean(t[0])).join(' · '))}</p>`)}</details>`
 }
 function playLabel(){
  if($('play'))$('play').textContent=labState.play?T('Ⅱ 暂停','Ⅱ Pause'):labState.paused?T('▶ 继续','▶ Resume'):T('▶ 播放','▶ Play')

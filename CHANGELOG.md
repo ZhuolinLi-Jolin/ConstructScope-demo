@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Mask vulgar tokens on screen; the data files keep raw tokens.
+- Note beside the persona tokens that they show model associations, not real people.
+- Show 95% intervals for the wording difference and for both signal stages.
+- Name the second wording change (view vs statement) and reword the acquiescence line.
+
 ## 0.1.1 · 2026-12-13
 
 - Launch a mobile-friendly web demo with language and study links.

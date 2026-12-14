@@ -51,7 +51,7 @@ pre{font:14px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere
 .ci strong,.stages b{font:600 23px var(--sans)}.axis{height:36px;color:var(--accent);border-bottom:1px solid var(--line)}
 .chartrow,.stages>div{display:grid;align-items:center;grid-template-columns:175px 1fr 130px;gap:18px;font-size:14px;margin-block:12px}
 .chartrow>span:last-child,.stages b{text-align:right}.bar{height:8px;background:var(--green);margin:5px 0}.bar.b{background:var(--purple)}
-.stages{margin:24px 0}.stages>div{grid-template-columns:120px 1fr 80px}.stageaxis{position:relative;height:34px}
+.stages{margin:24px 0}.stages>div{grid-template-columns:120px 1fr 110px}.stages b small{display:block;font:400 12px var(--sans);color:var(--muted)}.stageaxis{position:relative;height:34px}
 .stageaxis i{position:absolute;top:10px;height:13px;background:var(--accent)}
 .plot{height:200px;position:relative;display:flex;cursor:crosshair;touch-action:none;user-select:none;background:var(--wash)}
 .plot:before{content:"";position:absolute;top:50%;width:100%;border-top:1px solid var(--muted)}
@@ -66,7 +66,7 @@ nav,main,footer{padding-inline:20px}nav{padding-block:12px;gap:6px}.tabs{order:3
 .two:not(.studies),.layout,.ci,.lede{grid-template-columns:1fr;gap:12px}
 .studies button{grid-template-columns:36px 1fr}.studies button span:last-child{grid-column:2}
 aside{position:static;max-height:none;order:-1}
-.chartrow{grid-template-columns:80px 1fr 98px;font-size:13px;gap:6px}.stages>div{grid-template-columns:78px 1fr 58px;gap:5px}.stages b{font-size:18px}
+.chartrow{grid-template-columns:80px 1fr 98px;font-size:13px;gap:6px}.stages>div{grid-template-columns:78px 1fr 84px;gap:5px}.stages b{font-size:18px}
 h2{font-size:22px}.lede div{font-size:20px}.prose{font-size:16px}.row,.spread{gap:10px}
 .lab h2{font-size:23px;text-wrap:balance}.phrases{font-size:17px}.opening .row{gap:18px}.takeaway p{font-size:17px}
 }
