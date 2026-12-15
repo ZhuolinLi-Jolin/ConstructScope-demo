@@ -298,7 +298,7 @@ function explorer(){
  <div class="plot" id="plot">${map(curves,([a,b,d],i)=>`<div class="col" title="L${i+1} · ${sign(d)}"><span style="height:${Math.abs(d)*46/max}%;${d>=0?'bottom':'top'}:50%;background:var(--${d>=0?'purple':'orange'})"></span></div>`)}<div class="limit">+${fmt(max)}</div><div class="limit low">−${fmt(max)}</div></div>
  <input type="range" min="1" max="${n}" value="${layer}" id="layer" aria-label="${T('模型层','Model layer')}" oninput="showLayer(+this.value)">
  <div class="spread sub"><span>01　${T('输入侧','Input')}</span><span>${T('拖动探索','Drag to explore')}</span><span>${T('输出侧','Output')}　${n}</span></div>
- <details><summary>${T('概念方向与逐层数据','Signal poles and layer data')}</summary>${poles(result.construct)}<p>${T('赭红表示 B 高于 A，蓝色表示 A 高于 B。','Rust indicates B above A. Blue indicates A above B.')}</p>${curves.map((c,i)=>'L'+(i+1)+' '+sign(c[2])).join('　')}</details></div>`
+ <details><summary>${T('概念方向与逐层数据','Signal poles and layer data')}</summary>${poles(result.construct)}<p>${T('赭红表示 B 高于 A，松绿色表示 A 高于 B。','Rust indicates B above A. Pine green indicates A above B.')}</p>${curves.map((c,i)=>'L'+(i+1)+' '+sign(c[2])).join('　')}</details></div>`
 }
 function showLayer(n){
  layer=n

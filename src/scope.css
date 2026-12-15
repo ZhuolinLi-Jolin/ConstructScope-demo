@@ -4,7 +4,7 @@ nav{min-height:66px}.tabs a{font-size:15px}.tabs [aria-current]{border:none;colo
 .opening{padding:48px 0 32px}
 .opening h1,.opening:lang(en) h1{font-size:clamp(38px,4.2vw,58px);font-weight:600;letter-spacing:-.045em;line-height:1.2}
 .opening p{font-size:17px;margin:0 auto;max-width:760px;text-wrap:balance}
-.primary{border-radius:6px;padding:11px 21px}.homeActions{justify-content:center;margin:28px 0 72px;gap:30px}
+.primary{border-radius:999px;padding:11px 24px}.homeActions{justify-content:center;margin:28px 0 72px;gap:30px}
 .folio,#scope{border-top:1px solid var(--line)}
 #scope{margin-top:14px;border-bottom:1px solid var(--line)}
 .case-nav{padding:14px 0;font-size:15px}.case-nav small{font-size:13px}
@@ -97,3 +97,41 @@ nav{min-height:66px}.tabs a{font-size:15px}.tabs [aria-current]{border:none;colo
  .player{gap:1px}
 }
 @media(max-width:700px){#scope .scopefoot{flex-direction:column;gap:2px}.scopefoot button{min-height:44px}}
+
+
+/* Neutral controls keep the two comparison colors distinct. */
+.logo i{color:var(--muted);font-weight:400}
+.tabs [aria-current]{font-weight:600}
+#scope{
+  background:var(--paper);
+  border:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+  border-radius:26px;
+  padding-inline:clamp(12px,3vw,34px);
+  box-shadow:0 2px 4px #00000004,0 14px 40px #00000006
+}
+.case-nav select,#speed{background:var(--wash);border-color:transparent;border-radius:9px}
+.case-nav button,.steps button{
+  display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0;
+  background:var(--wash);border-radius:50%;
+  width:34px;height:34px;min-height:34px;flex-shrink:0
+}
+.probline,.probline span,.token i{border-radius:999px}
+.scopefoot button,.homeActions a:not(.primary){font-size:14px;font-weight:500}
+.homeActions .primary{background:var(--wash);color:var(--ink)}
+.views{width:fit-content;max-width:100%;margin:auto;gap:2px;padding:4px;border:0;background:var(--wash);border-radius:13px}
+.views button{border:0;border-radius:10px;padding:6px 16px;min-height:34px}
+.views button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #0002}
+@media(hover:hover){
+ .case-nav button:hover,.steps button:hover,.homeActions .primary:hover{background:var(--line);text-decoration:none}
+ .views button:hover{color:var(--ink);text-decoration:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .primary,.case-nav button,.steps button{transition:transform .16s,opacity .16s,background-color .16s}
+ .primary:active,.case-nav button:active,.steps button:active{transform:scale(.97)}
+}
+@media(max-width:700px){
+ #scope{margin-inline:-8px;border-radius:20px}
+ .views button{padding-inline:6px;min-height:44px}
+ .case-nav select,#speed{min-height:40px}
+ .case-nav button,.steps button{width:44px;height:44px;min-height:44px;border:6px solid transparent;background-clip:padding-box}
+}
